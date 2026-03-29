@@ -1,0 +1,6 @@
+Company Domain Name <COMPANY domain>,Company name <COMPANY name>,Name <ORDER hs_order_name>,Pipeline <ORDER hs_pipeline>,Stage <ORDER hs_pipeline_stage>,Call notes <CALL hs_call_body>,Activity date <CALL hs_timestamp>,Email Direction <EMAIL hs_email_direction>,Email body <EMAIL hs_email_html>,Activity date <EMAIL hs_timestamp>,Meeting description <MEETING_EVENT hs_meeting_body>,Meeting end time <MEETING_EVENT hs_meeting_end_time>,Meeting start time <MEETING_EVENT hs_meeting_start_time>,Activity date <MEETING_EVENT hs_timestamp>,Note body <NOTE hs_note_body>,Activity date <NOTE hs_timestamp>,Due date <TASK hs_timestamp>,Task Title <TASK hs_task_subject>,Name <SUBSCRIPTION hs_name>
+
+"DELETE THIS ROW BEFORE IMPORTING","To create Company records in HubSpot, include values for at least ONE of the <COMPANY> columns listed above."
+"DELETE THIS ROW BEFORE IMPORTING","To create Order, Call, Email, Meeting, Note, Task, and Subscription records in HubSpot, include values for properties of those columns listed above."
+"DELETE THIS ROW BEFORE IMPORTING","DON'T REMOVE the <text>, this is to help the import system map these columns for you."
+"DELETE THIS ROW BEFORE IMPORTING","Feel free to add more columns as needed."

@@ -1,0 +1,2 @@
+business_id,business_name,primary_category,secondary_categories,description,street,city,state,zip,latitude,longitude,phone,email,website,google_place_id,rating,review_count,hours,price_level,source,source_url,is_chamber_member,contact_name,contact_title,linkedin,instagram,facebook,last_updated,notes,outreach_status,last_contacted,reply_status,open_count,campaign_name,tags
+,business_name_here,,,,,Lockhart,TX,78644,,,,,,,,,,,manual,,FALSE,,,,,,,"seed row",NEW,,NOT_SENT,0,,
