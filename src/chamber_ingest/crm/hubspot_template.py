@@ -7,6 +7,13 @@ import pandas as pd
 
 
 # Header row must match HubSpot download template (company + order + activities + subscription).
+# Subset for CRM → Companies import only (avoids multi-object validation noise).
+HUBSPOT_COMPANY_ONLY_COLUMNS = [
+    "Company Domain Name <COMPANY domain>",
+    "Company name <COMPANY name>",
+]
+
+
 HUBSPOT_IMPORT_COLUMNS = [
     "Company Domain Name <COMPANY domain>",
     "Company name <COMPANY name>",
@@ -93,7 +100,19 @@ def to_hubspot_import_df(df: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(rows, columns=HUBSPOT_IMPORT_COLUMNS)
 
 
+def to_hubspot_companies_only_df(df: pd.DataFrame) -> pd.DataFrame:
+    """Company domain + name only — use for HubSpot import when you want zero activity rows."""
+    full = to_hubspot_import_df(df)
+    return full[HUBSPOT_COMPANY_ONLY_COLUMNS].copy()
+
+
 def write_hubspot_import_csv(df: pd.DataFrame, path: Path) -> None:
     out = to_hubspot_import_df(df)
+    out = out.fillna("")
+    out.to_csv(path, index=False)
+
+
+def write_hubspot_companies_csv(df: pd.DataFrame, path: Path) -> None:
+    out = to_hubspot_companies_only_df(df)
     out = out.fillna("")
     out.to_csv(path, index=False)

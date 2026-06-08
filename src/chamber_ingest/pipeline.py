@@ -4,7 +4,8 @@ import argparse
 import sys
 
 from chamber_ingest.config import load_settings
-from chamber_ingest.crm.hubspot_template import write_hubspot_import_csv
+from chamber_ingest.filters import filter_excluded_businesses
+from chamber_ingest.crm.hubspot_template import write_hubspot_companies_csv, write_hubspot_import_csv
 from chamber_ingest.crm.mailsuite import to_mailsuite_crm
 from chamber_ingest.sources.google_places import GooglePlacesClient
 from chamber_ingest.utils import dedupe_businesses, ensure_schema
@@ -26,7 +27,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--write-hubspot",
         action="store_true",
-        help="Write businesses_hubspot_import.csv aligned to HubSpot multi-object import template.",
+        help="Write HubSpot CSVs: businesses_hubspot_companies.csv (upload this) + full multi-object template.",
     )
     return parser.parse_args()
 
@@ -50,6 +51,14 @@ def main() -> int:
         print("No records collected. Check GOOGLE_MAPS_API_KEY and API enablement.", file=sys.stderr)
         return 1
 
+    all_records, n_excluded = filter_excluded_businesses(all_records)
+    if n_excluded:
+        print(f"[filter] excluded {n_excluded} church / 501(c)(3)-style nonprofit rows")
+
+    if not all_records:
+        print("No records left after exclusion filters.", file=sys.stderr)
+        return 1
+
     raw_df = ensure_schema(all_records)
     deduped_df = dedupe_businesses(raw_df)
 
@@ -68,9 +77,12 @@ def main() -> int:
         print(f"Wrote {crm_path}")
 
     if args.write_hubspot:
-        hs_path = settings.output_dir / "businesses_hubspot_import.csv"
-        write_hubspot_import_csv(deduped_df, hs_path)
-        print(f"Wrote {hs_path}")
+        hs_companies = settings.output_dir / "businesses_hubspot_companies.csv"
+        write_hubspot_companies_csv(deduped_df, hs_companies)
+        print(f"Wrote {hs_companies} (use for HubSpot company import)")
+        hs_full = settings.output_dir / "businesses_hubspot_import.csv"
+        write_hubspot_import_csv(deduped_df, hs_full)
+        print(f"Wrote {hs_full} (full template; optional)")
 
     return 0
 

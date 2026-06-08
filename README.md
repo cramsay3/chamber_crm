@@ -9,13 +9,17 @@ Python pipeline: **any US ZIP code(s)** you pass on the command line → geocode
 - `output/businesses_raw.csv` — combined rows
 - `output/businesses_deduped.csv` — canonical merged dataset
 - `output/businesses_mailsuite_crm.csv` — if `--write-crm` (MailSuite / Sheets friendly)
-- `output/businesses_hubspot_import.csv` — if `--write-hubspot` (columns aligned to HubSpot’s company + activities import template; see `company-order-call-email-meeting-note-task-subscription-import-template.csv` in the repo root)
+- `output/businesses_hubspot_companies.csv` — if `--write-hubspot` (**upload this** for a normal company import: domain + name only)
+- `output/businesses_hubspot_import.csv` — if `--write-hubspot` (full multi-object template; see below)
 
 ## What it does (per ZIP)
 
 1. Geocode the ZIP (with state from `DEFAULT_STATE`)
 2. Nearby Search per configured keyword, Place Details per place
-3. Normalize to one schema, dedupe
+3. **Drop** rows that look like **churches / religious venues** (Google types such as `church`, `mosque`, `synagogue`, etc.) or **501(c)(3)-style nonprofits** (Google nonprofit types, or name/description text like `501(c)(3)`, `501c3`, plus a narrow tax-exempt + charity-style heuristic). Google does not provide IRS status; this is best-effort.
+4. Normalize to one schema, dedupe
+
+The default keyword list **does not** include `church` or `nonprofit`, so those verticals are not used as search seeds (they still could appear under other keywords until filtered).
 
 ## Canonical schema
 
@@ -76,9 +80,11 @@ There is **no** `--google` flag: ingestion runs **only** Google Places for every
 
 ### HubSpot import file
 
-`--write-hubspot` builds `businesses_hubspot_import.csv` with the **same header row** as your downloaded template: **Company domain**, **Company name**, plus empty columns for order/call/email/meeting/task/subscription. **Domain** is parsed from `website` when present. **Note body** is filled with `google_place_id`, ZIP, category, and source for traceability (omit that column in Excel before import if you want companies only without notes).
+**Use `businesses_hubspot_companies.csv` first.** It has only **Company domain** and **Company name** (same property labels as the HubSpot template). That avoids the import checker complaining once per row for each **other** object type in the wide template (Order, Call, Email, Meeting, Note, Task, Subscription). If you see thousands of “errors” on a few hundred rows (often about **7× row count**), you uploaded the **full** file while HubSpot tried to validate every object column group.
 
-Import in HubSpot: **CRM → Import** → use this file; **delete** the instructional rows from the official HubSpot template—our file is header + data only.
+`businesses_hubspot_import.csv` is the **full** multi-object sheet: same headers as `company-order-call-email-meeting-note-task-subscription-import-template.csv`, with **Note body** filled for traceability and other activity columns empty. HubSpot may still require **activity timestamps** and other fields if you rely on that path—prefer the companies-only file unless you are deliberately creating linked activities.
+
+Import: **CRM → Import** → companies → upload `businesses_hubspot_companies.csv`. Our files are header + data only (no “DELETE THIS ROW” instruction lines).
 
 ## MailSuite / Sheets flow
 

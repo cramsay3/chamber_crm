@@ -37,7 +37,7 @@ def load_settings() -> Settings:
                 "restaurant,bar,cafe,coffee,bakery,wine,brewery,retail,clothing,jewelry,gift,bookstore,salon,spa,barber,"
                 "gym,fitness,yoga,dental,medical,pharmacy,veterinary,optical,lawyer,accountant,insurance,real estate,"
                 "bank,credit union,hotel,motel,auto repair,tire,car wash,gas station,contractor,plumber,electrician,"
-                "hvac,landscaping,storage,moving,print,copy,sign,photography,florist,pet,grooming,church,nonprofit,"
+                "hvac,landscaping,storage,moving,print,copy,sign,photography,florist,pet,grooming,"
                 "grocery,liquor,furniture,appliance,electronics,hardware,beauty supply,auto parts,insurance agency",
             ).split(",")
             if item.strip()
